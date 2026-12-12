@@ -4,8 +4,10 @@ A working Datamuse word-finding desk at https://coolcode.ca/wordweave/. Explore 
 
 <!-- coolcode:guide -->
 Start with **ocean** and **Similar meaning**, then pin the search and try **river** to inspect shared words. **Spelling pattern** accepts * for any letters and ? for one letter, such as **t??k**. Syllable and word-class filters are local, so they make no additional API request. Comparisons describe only the returned lists, not the entire vocabulary. Your shortlist stays in this tab; download it before closing. Switch to **Text utilities** for word counts and frequency, spacing cleanup, case/slug conversion and Unicode inspection. Transformations preview beside the original; choose **Use output as original** only when you want to replace it.
-Choose **Define** on any result or open [Dictionary](https://coolcode.ca/wordweave/#dictionary). Look up **sea** in English, pin it and compare **mer** in French. Compare individual senses, pronunciations and examples, then explore related words without losing either search. The dictionary accepts other ISO language codes and gives definitions in English.
+Choose **Define** on any result or open **Dictionary**. Look up **sea** in English, pin it and compare **mer** in French. Compare individual senses, pronunciations and examples, then explore related words without losing either search. The dictionary accepts other ISO language codes and gives definitions in English.
 <!-- /coolcode:guide -->
+
+[Open Dictionary →](https://coolcode.ca/wordweave/#dictionary)
 
 ## Sources and interpretation
 
