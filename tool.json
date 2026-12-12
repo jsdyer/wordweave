@@ -11,7 +11,10 @@
     "Datamuse",
     "Unicode",
     "text statistics",
-    "slug"
+    "slug",
+    "dictionary",
+    "Wiktionary",
+    "pronunciation"
   ],
   "icon": "scan-text",
   "url": "/wordweave/",
@@ -20,6 +23,6 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Datamuse word searches run on demand; text statistics, Unicode inspection and transformations run locally."
+    "detail": "Search Datamuse and compare dictionary entries from Wiktionary via FreeDictionaryAPI.com on demand. Text utilities run locally."
   }
 }

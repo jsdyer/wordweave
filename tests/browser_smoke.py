@@ -4,6 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 import json
+import os
 import re
 import shutil
 import tempfile
@@ -25,7 +26,7 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                browser = p.chromium.launch(executable_path=os.environ.get('CHROME_BIN'))
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors, calls = [], []
                 page.on("pageerror", lambda error: errors.append(str(error)))
@@ -39,6 +40,20 @@ def main():
                     if query == "river":
                         data = [{"word":"sea","numSyllables":1,"tags":["n"]}, {"word":"stream","numSyllables":1,"tags":["n"]}]
                     route.fulfill(status=200, content_type="application/json", body=json.dumps(data))
+                lookups = []
+                def dictionary(route):
+                    code,word = urlparse(route.request.url).path.split('/')[-2:]
+                    lookups.append((code,word))
+                    if word == "missing":
+                        route.fulfill(status=404, body="{}")
+                        return
+                    entry = {"word": word, "source": {"url": "https://en.wiktionary.org/wiki/"+word,
+                             "license": {"url": "https://creativecommons.org/licenses/by-sa/4.0/"}},
+                             "entries": [{"language": {"code": code, "name": "French" if code=="fr" else "English"},
+                                          "partOfSpeech": "noun", "senses": [{"definition": "salt water",
+                                          "synonyms": ["ocean"], "examples": ["<img src=x onerror=alert(1)>"]}]}]}
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps(entry))
+                page.route("https://freedictionaryapi.com/**", dictionary)
                 page.route("https://api.datamuse.com/words?**", api)
                 page.goto(f"http://127.0.0.1:{server.server_port}/wordweave/")
                 preset_count = len(json.loads((ROOT / 'web/config.json').read_text())['presets'])
@@ -100,6 +115,43 @@ def main():
                 expect(page.locator('#find-tab')).to_be_focused()
                 expect(page.locator('#desk')).to_be_visible()
                 expect(page.locator('#result-title')).to_contain_text('river')
+                assert not lookups
+                page.get_by_role("button", name="Define sea",exact=True).click()
+                expect(page.locator('#dictionary-word')).to_have_value("sea")
+                assert not lookups
+                page.locator('#dictionary-language').select_option('')
+                expect(page.locator('#dictionary-code')).to_be_visible()
+                page.locator('#dictionary-language').select_option('en')
+                expect(page.locator('#dictionary-code')).to_be_hidden()
+                page.locator('#dictionary-search').click()
+                expect(page.locator('.definition')).to_have_count(1)
+                assert not page.locator('#dictionary-results img').count()
+                assert lookups == [('en','sea')]
+                page.get_by_role('button',name='Pin to compare').click()
+                page.locator('[data-define="mer"]').click()
+                page.wait_for_timeout(1100)
+                page.locator('#dictionary-search').click()
+                expect(page.locator('.definition')).to_have_count(2)
+                assert lookups == [('en','sea'), ('fr','mer')]
+                expect(page.locator('.definition').last).to_contain_text('French')
+                page.locator('.definition').last.get_by_role('button',name='ocean',exact=True).click()
+                expect(page.locator('#dictionary-word')).to_have_value('ocean')
+                assert len(lookups)==2
+                page.locator('#dictionary-word').fill('missing')
+                page.wait_for_timeout(1100)
+                page.locator('#dictionary-search').click()
+                expect(page.locator('#dictionary-status')).to_contain_text('No entry')
+                expect(page.locator('.definition')).to_have_count(2)
+                page.locator('[data-define="sea"]').click()
+                page.locator('#dictionary-search').click()
+                expect(page.locator('.definition')).to_have_count(1)
+                assert len(lookups)==3
+                page.set_viewport_size({'width':360,'height':844})
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                page.locator('#find-tab').click()
+                expect(page.locator('#result-title')).to_contain_text('river')
+                page.locator('#text-tab').click()
+                expect(page.locator('#text-source')).to_have_value(original)
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: search, local filter, overlap, shortlist, export, failure preservation, safe text and mobile layout")

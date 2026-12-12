@@ -4,6 +4,7 @@ A working Datamuse word-finding desk at https://coolcode.ca/wordweave/. Explore 
 
 <!-- coolcode:guide -->
 Start with **ocean** and **Similar meaning**, then pin the search and try **river** to inspect shared words. **Spelling pattern** accepts * for any letters and ? for one letter, such as **t??k**. Syllable and word-class filters are local, so they make no additional API request. Comparisons describe only the returned lists, not the entire vocabulary. Your shortlist stays in this tab; download it before closing. Switch to **Text utilities** for word counts and frequency, spacing cleanup, case/slug conversion and Unicode inspection. Transformations preview beside the original; choose **Use output as original** only when you want to replace it.
+Choose **Define** on any result or open [Dictionary](https://coolcode.ca/wordweave/#dictionary). Look up **sea** in English, pin it and compare **mer** in French. Compare individual senses, pronunciations and examples, then explore related words without losing either search. The dictionary accepts other ISO language codes and gives definitions in English.
 <!-- /coolcode:guide -->
 
 ## Sources and interpretation
@@ -13,6 +14,14 @@ Start with **ocean** and **Similar meaning**, then pin the search and try **rive
 English supports meaning, sound, spelling, rhymes, near rhymes, synonyms, antonyms, adjectives, nouns, associations and homophones. Spanish supports meaning, sound and spelling; the API's `rel_*` relationships are English-only. Syllable counts and word classes are provider estimates, sometimes ambiguous or absent. An empty response is an actual no-result state, distinct from a request failure.
 
 The current keyless API was verified on 23 November 2026 with HTTP 200, real `ocean` word results, and a CORS response allowing `https://coolcode.ca`. No key is embedded. The app uses no synthetic fallback results and does not automatically query on page load or keystrokes.
+
+## Multilingual dictionary
+
+The Dictionary tab uses [FreeDictionaryAPI.com](https://freedictionaryapi.com/) through a public GET to `https://freedictionaryapi.com/api/v1/entries/{language}/{word}`. The request requires no key. English, French and Spanish entries were tested with the CoolCode origin on 12 December 2026. The provider lists a limit of 1,000 requests per IP per hour, resetting on the UTC hour. The app waits for an explicit lookup, permits one request at a time and reuses up to 20 recent results in tab memory. Errors, empty results and rate limits preserve the last good comparison.
+
+Only the lookup term and language code go into the request, alongside ordinary network metadata. The browser omits credentials and referrer. Choosing a suggestion, opening a receipt or clicking **Define** simply fills the form. The visitor still chooses whether to submit. Dictionary lookups are separate from Datamuse results, receipts and local text utilities.
+
+Reuse `web/dictionary.mjs` for language code, spelling, part of speech, IPA and regional labels, individual meanings, examples, synonyms and antonyms. Coverage varies. A shared spelling or similar definition does not establish exact translation equivalence. English and Spanish entries can be carried back to the Datamuse form. Source material is by [Wiktionary contributors](https://en.wiktionary.org/) via [FreeDictionaryAPI.com](https://freedictionaryapi.com/), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The app selects and groups senses, omits quotations and media, and links each result to its original Wiktionary article. Keep the provider credit, licence and source links with any reuse.
 
 ## Add the Datamuse key
 
