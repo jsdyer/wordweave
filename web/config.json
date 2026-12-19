@@ -1,6 +1,5 @@
 {
-  "apiEndpoint": "https://api.datamuse.com/words",
-  "backendEndpoint": null,
+  "backendEndpoint": "https://words.hackme.ca/api/words",
   "maxResults": 100,
   "timeoutMs": 15000,
   "minimumRequestIntervalMs": 1000,

@@ -84,7 +84,7 @@ export function createHandler({fetcher = (...args) => fetch(...args), cache = ()
     if (request.method === 'OPTIONS') return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Accept','Access-Control-Max-Age':'600'}});
     if (request.method !== 'GET') return answer({error:'Use GET for word queries.'},405,{'Allow':'GET, OPTIONS'});
     if (url.pathname !== '/api/words') return answer({error:'Route not found.'},404);
-    if (!env.DATAMUSE_API_KEY || typeof env.DATAMUSE_API_KEY !== 'string') return answer({error:'The owner needs to add the Datamuse secret to this Pages project and redeploy.'},503);
+    if (typeof env.DATAMUSE_API_KEY !== 'string' || !env.DATAMUSE_API_KEY.trim()) return answer({error:'The owner needs to add the Datamuse secret to this Pages project and redeploy.'},503);
     let params;
     try { params = validatedParams(url.search); } catch (error) { return answer({error:error.message},400); }
     const clock = now();
@@ -119,6 +119,7 @@ export function createHandler({fetcher = (...args) => fetch(...args), cache = ()
       }
       phase = 'body';
       const data = await boundedJson(response), body = JSON.stringify(data);
+      if (body.includes(env.DATAMUSE_API_KEY)) throw new AdapterFailure('upstream_invalid_shape','validate');
       if (store) {
         // Catch synchronous throws as well as rejected promises. Neither cache
         // writes nor scheduling them may invalidate a successful word response.

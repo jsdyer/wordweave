@@ -31,7 +31,10 @@ def main():
                 errors, calls = [], []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 def api(route):
-                    query = parse_qs(urlparse(route.request.url).query).get("ml", [""])[0]
+                    fields = parse_qs(urlparse(route.request.url).query)
+                    assert not (set(fields) - {"ml","max","md"}), "Unexpected search field"
+                    assert "authorization" not in route.request.headers
+                    query = fields.get("ml", [""])[0]
                     calls.append(query)
                     if query == "failure":
                         route.fulfill(status=429, content_type="application/json", body='{"error":"rate limit"}')
@@ -54,7 +57,8 @@ def main():
                                           "synonyms": ["ocean"], "examples": ["<img src=x onerror=alert(1)>"]}]}]}
                     route.fulfill(status=200, content_type="application/json", body=json.dumps(entry))
                 page.route("https://freedictionaryapi.com/**", dictionary)
-                page.route("https://api.datamuse.com/words?**", api)
+                page.route("https://api.datamuse.com/**", lambda route: (errors.append("Unexpected direct Datamuse request"), route.abort()))
+                page.route("https://words.hackme.ca/api/words?**", api)
                 page.goto(f"http://127.0.0.1:{server.server_port}/wordweave/")
                 preset_count = len(json.loads((ROOT / 'web/config.json').read_text())['presets'])
                 expect(page.locator("#presets button")).to_have_count(preset_count)

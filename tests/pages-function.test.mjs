@@ -109,3 +109,45 @@ test('safe diagnostic codes distinguish fetch, body, JSON and shape failures',as
     assert.ok(!body.includes(KEY));assert.ok(!body.includes('https://'));assert.ok(!body.includes('ml=ocean'));
   }
 });
+
+import {createHealth} from '../cloudflare/functions/api/health.js';
+const probe = (env={DATAMUSE_API_KEY:KEY}, suffix='', method='GET') => ({
+  request:new Request('https://words.hackme.ca/api/health'+suffix,{method}), env
+});
+test('health is a fixed real lookup and reports only safe fields with the original time',async()=>{
+  let time=1700000000000,calls=0;
+  const check=createHealth({now:()=>time,fetcher:async(url, options)=>{
+    const u = new URL(url);calls++;
+    assert.equal(u.origin,'https://api.datamuse.com');
+    assert.equal(u.searchParams.get('k'),KEY);
+    assert.equal(u.searchParams.get('ml'),'ocean');
+    assert.equal(u.searchParams.get('max'),'5');
+    assert.equal(options.redirect,'manual');
+    return successful();
+  }});
+  assert.equal((await check(probe(undefined,'?ml=river'))).status,400);
+  assert.equal((await check(probe(undefined,'','POST'))).status,405);
+  assert.equal(calls,0);
+  const r=await check(probe());
+  assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store');
+  const data=await r.json();
+  assert.deepEqual(data,{provider:'Datamuse',mode:'server',status:'ok',count:1,checkedAt:new Date(time).toISOString()});
+  time+=15000;assert.deepEqual(await (await check(probe())).json(),data);assert.equal(calls,1);
+  time+=60000;await check(probe());assert.equal(calls,2);
+});
+test('health flags missing or rejected credentials, broken CORS, rate limits, malformed and empty results',async()=>{
+  for(const [status,body,expected,env] of [
+    [200,'[]','missing',{}], [200,'[]','missing',{DATAMUSE_API_KEY:' '}],
+    [200,'[]','unavailable',{DATAMUSE_API_KEY:KEY,ALLOWED_ORIGIN:'https://example.org'}],
+    [401,KEY,'rejected'],[403,KEY,'rejected'],[429,KEY,'rate_limited'],[502,KEY,'unavailable'],
+    [200,'[]','unavailable'],[200,'oops','unavailable'],[200,JSON.stringify([{word:KEY}]),'unavailable']
+  ]) {
+    let calls=0;
+    const check=createHealth({fetcher:async()=>{calls++;return new Response(body,{status});}});
+    const r=await check(probe(env));const data=await r.json();
+    assert.equal(data.status,expected);
+    assert.equal(data.count,0);assert.ok(!r.ok);
+    assert.ok(!JSON.stringify(data).includes(KEY));
+    if (expected==='missing'||env?.ALLOWED_ORIGIN)assert.equal(calls,0);
+  }
+});

@@ -79,7 +79,14 @@ class BuildTests(unittest.TestCase):
         build_pages(self.root)
         output = self.root / 'cloudflare/public'
         self.assertEqual(json.loads((output / 'config.json').read_text())['backendEndpoint'], '/api/words')
-        self.assertEqual(json.loads((self.root / 'dist/config.json').read_text())['backendEndpoint'], None)
+        config = json.loads((self.root / 'dist/config.json').read_text())
+        self.assertEqual(config['backendEndpoint'], 'https://words.hackme.ca/api/words')
+        self.assertNotIn('apiEndpoint', config)
+        for path in (self.root / 'dist', output):
+            for f in path.rglob('*'):
+                if f.is_file():
+                    self.assertNotIn(b'api.datamuse.com', f.read_bytes())
+                    self.assertNotIn(b'test-placeholder', f.read_bytes())
         self.assertNotIn('/assets/tool-metrics.js', (output / 'index.html').read_text())
         self.assertFalse((output / '.dev.vars').exists())
         self.assertFalse((output / 'functions').exists())

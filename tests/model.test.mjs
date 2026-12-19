@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cleanInput,queryUrl,normalize,filterWords,compare,receipt,readReceipt,csv,fetchJson} from '../web/model.mjs';
-const config={apiEndpoint:'https://api.datamuse.com/words',maxResults:100};
+const config={backendEndpoint:'https://words.hackme.ca/api/words',maxResults:100};
 const q={query:'ocean',mode:'ml',language:'en',pattern:'',topics:''};
 
 test('arbitrary phrases and constraints are encoded, not interpreted as extra parameters',()=>{
@@ -53,6 +53,8 @@ test('CSV quotes embedded delimiters and neutralizes formula beginnings',()=>{
 test('HTTP failures explain authorization and rate limits without fake word results',async()=>{
  await assert.rejects(()=>fetchJson('https://example.com',100,async()=>({ok:false,status:429})),/rate-limited/);
  await assert.rejects(()=>fetchJson('https://example.com',100,async()=>({ok:false,status:403})),/authorize/);
+ await assert.rejects(()=>fetchJson('https://example.com',100,async()=>({ok:false,status:503})),/site owner/);
+ assert.throws(()=>queryUrl(q,{apiEndpoint:'https://api.datamuse.com/words'}));
  assert.deepEqual(await fetchJson('https://example.com',100,async()=>({ok:true,json:async()=>[]})),[]);
 });
 test('the timeout covers reading the response body',async()=>{

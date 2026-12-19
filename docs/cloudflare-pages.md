@@ -1,8 +1,6 @@
-# A working Cloudflare Pages sample: Word Weave at words.hackme.ca
+# Word Weave on Cloudflare Pages
 
-This sample gives you a practical writing and research workbench: find related words with Datamuse, compare returned vocabularies, inspect Unicode and clean text locally. It uses the same Word Weave source as CoolCode. Cloudflare Pages serves the browser files; a Pages Function supplies the Datamuse key for live searches. `hackme.ca` can continue hosting its existing site while this sample uses only the `words` subdomain.
-
-The sample code is ready, but creating a Pages project, adding its secret and assigning the domain are still owner setup steps. Nothing in this guide changes DNS or creates a deployment by itself.
+The production project serves [words.hackme.ca](https://words.hackme.ca/) and handles word searches from [CoolCode](https://coolcode.ca/wordweave/). GitHub Pages hosts the CoolCode frontend. Both deployments follow the same source branch. Use the setup steps below when rebuilding the project.
 
 ## 1. Connect the repository to Cloudflare Pages
 
@@ -64,17 +62,19 @@ Use the Pages custom-domain flow first. A manually created CNAME without associa
 
 Wait for the domain status to become active, then open **https://words.hackme.ca/** and repeat the ocean search. Cloudflare provides HTTPS for the attached custom domain.
 
-## 5. Connect CoolCode to the same service
+## 5. Verify the production connection
 
-Only after the custom-domain test works, change this one setting in `web/config.json`:
+The CoolCode [configuration](https://coolcode.ca/wordweave/config.json) must set `backendEndpoint` to `https://words.hackme.ca/api/words`. Cloudflare's build sets it to the same-origin path `/api/words`. Visit CoolCode, submit a word and inspect the network request. Confirm the service responds with a word list and `Access-Control-Allow-Origin: https://coolcode.ca`. No browser request should contain a key or contact the Datamuse API directly.
 
-```json
-"backendEndpoint": "https://words.hackme.ca/api/words"
-```
+Check [service health](https://words.hackme.ca/api/health). This GET endpoint accepts no parameters. It runs a fixed five-result search for ocean with the CoolCode origin and bypasses the word cache. It exposes only the provider, server mode, UTC check time, result count and status. Each running isolate can reuse the diagnostic for up to one minute with its original timestamp. No words, provider errors or URLs are included.
 
-Commit and push that configuration change. The existing **Word Weave · Check and publish** workflow updates the GitHub Pages app at **https://coolcode.ca/wordweave/**. The connected Cloudflare project also rebuilds from the push; its build always uses its own `/api/words` route.
-
-Visit CoolCode and submit another word. Network should show a request to `words.hackme.ca/api/words`, and the response should include `Access-Control-Allow-Origin: https://coolcode.ca`. The frontend can stay on GitHub Pages; only its authenticated word requests run in Cloudflare. There is no need to move `coolcode.ca` DNS to Cloudflare.
+| Status | Action |
+| --- | --- |
+| `ok` | Confirm the live CoolCode route and a browser search as well. |
+| `missing` | Check the production binding and deploy the project again. |
+| `rejected` | Check the provider’s authorization settings for this key. |
+| `rate_limited` | Allow the limit to reset and check usage. |
+| `unavailable` | Review origin settings, deployment health and provider availability. |
 
 ## Limits, privacy and troubleshooting
 

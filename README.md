@@ -15,7 +15,7 @@ Choose **Define** on any result or open **Dictionary**. Look up **sea** in Engli
 
 English supports meaning, sound, spelling, rhymes, near rhymes, synonyms, antonyms, adjectives, nouns, associations and homophones. Spanish supports meaning, sound and spelling; the API's `rel_*` relationships are English-only. Syllable counts and word classes are provider estimates, sometimes ambiguous or absent. An empty response is an actual no-result state, distinct from a request failure.
 
-The current keyless API was verified on 23 November 2026 with HTTP 200, real `ocean` word results, and a CORS response allowing `https://coolcode.ca`. No key is embedded. The app uses no synthetic fallback results and does not automatically query on page load or keystrokes.
+CoolCode sends submitted word searches to the [Word Weave service](https://words.hackme.ca/) on Cloudflare Pages. Only the service adds the Datamuse key. The browser waits for an explicit search. A failed search leaves the last successful results visible.
 
 ## Multilingual dictionary
 
@@ -25,15 +25,13 @@ Only the lookup term and language code go into the request, alongside ordinary n
 
 Reuse `web/dictionary.mjs` for language code, spelling, part of speech, IPA and regional labels, individual meanings, examples, synonyms and antonyms. Coverage varies. A shared spelling or similar definition does not establish exact translation equivalence. English and Spanish entries can be carried back to the Datamuse form. Source material is by [Wiktionary contributors](https://en.wiktionary.org/) via [FreeDictionaryAPI.com](https://freedictionaryapi.com/), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The app selects and groups senses, omits quotations and media, and links each result to its original Wiktionary article. Keep the provider credit, licence and source links with any reuse.
 
-## Add the Datamuse key
+## Datamuse connection
 
-The provider's registration reply confirms authentication with the **`k` query parameter**. It permits public-facing applications and public/open-source keys under aggregate usage limits. Keeping the key server-side is this project's implementation choice, not a claim that Datamuse prohibits public keys. The provider's reply also permits commercial use with attribution; keep the existing Datamuse credit. Check your issued-key terms if the provider changes them.
+Both [CoolCode](https://coolcode.ca/wordweave/) and [Word Weave on Cloudflare](https://words.hackme.ca/) use the same Pages Function. It attaches the encrypted `DATAMUSE_API_KEY` binding to the upstream request as `k`. Keep it in Cloudflare Pages production settings. The GitHub Pages workflow builds static assets and never needs that credential.
 
-Use **`DATAMUSE_API_KEY`** as an encrypted secret in the **Cloudflare Pages project**, not a GitHub Actions secret. The included Pages Function adds `k` when it calls `https://api.datamuse.com/words`. The browser receives only word results. GitHub Actions builds static files; a GitHub repository secret by itself cannot supply a secret to visitor searches after deployment.
+The [official API notice](https://www.datamuse.com/api/) requires keys on **1 February 2027**. The daily allowance of 100,000 requests per key is shared across visitors. The browser has no anonymous fallback. See [deployment and recovery](docs/cloudflare-pages.md) for environment settings, tests and usage limits.
 
-Follow [the complete Cloudflare Pages walkthrough](docs/cloudflare-pages.md) to publish a sample at **`words.hackme.ca`** and connect the existing CoolCode app to it. It includes the exact build settings, secret name, custom-domain steps and verification. The sample is prepared in this repository; it is not automatically deployed by the GitHub Pages workflow.
-
-The current CoolCode configuration continues to use keyless access until the Pages service is deployed and tested. Datamuse's [official API notice](https://www.datamuse.com/api/) announces keys will be required on **1 February 2027** and specifies 100,000 requests/day per key. An issued key does not reserve that entire quota for each visitor. Your provider email is the source for the `k` authentication contract; its private value is not saved in this repository.
+[Connection status](https://words.hackme.ca/api/health) exercises a fixed word lookup through the same server code as a search. Check the UTC time and status. It distinguishes a missing binding, authorization rejection, throttling and unavailable results. A successful response shows that a search with the configured binding worked. The provider does not report which account was charged.
 
 ## Local text utilities
 
@@ -43,7 +41,7 @@ Preview spacing cleanup, lower/upper/title/sentence case, camel/Pascal/snake/keb
 
 ## Privacy and saved work
 
-Submitting a query sends its text, pattern and topics to Datamuse (or the configured service). Datamuse states that temporary query logs are discarded at the end of the following day. Filters, comparison and shortlist work in tab memory. No query is saved to localStorage. CSV and receipt JSON are explicit downloads; imports are processed locally and never uploaded. Text utilities stay local, including the language tag and transformation previews. The optional Pages adapter caches word-query responses at Cloudflare for one hour; it does not write application query logs or a database. Cloudflare and Datamuse may maintain their own operational logs. Save a receipt to preserve a returned list and its query/retrieval time. A fresh result can differ from an earlier one because provider data and rankings change.
+Submitting a search sends its text, pattern and topics through words.hackme.ca to Datamuse. Datamuse states that temporary query logs are discarded at the end of the following day. Filters, comparison and shortlist work in tab memory. No query is saved to localStorage. CSV and receipt JSON are explicit downloads; imports are processed locally and never uploaded. Text utilities stay local, including the language tag and transformation previews. The Pages adapter caches word-query responses at Cloudflare for one hour; it does not write application query logs or a database. Cloudflare and Datamuse may maintain their own operational logs. Save a receipt to preserve a returned list and its query/retrieval time. A fresh result can differ from an earlier one because provider data and rankings change.
 
 ## Expand or customize
 
@@ -53,8 +51,7 @@ Edit `web/config.json`:
 {
   "maxResults": 100,
   "presets": [{"label":"Coastal vocabulary","query":"ocean","mode":"ml"}],
-  "apiEndpoint":"https://api.datamuse.com/words",
-  "backendEndpoint": null,
+  "backendEndpoint": "https://words.hackme.ca/api/words",
   "timeoutMs": 15000,
   "minimumRequestIntervalMs": 1000,
   "maximumShortlist": 100,
@@ -68,7 +65,7 @@ Edit `web/config.json`:
 }
 ```
 
-Any number of presets can be added; visitors always have arbitrary query input. Modes are listed in `web/model.mjs`. The provider caps `maxResults` at 1,000. Local-text limits are editable (maximum 500,000 UTF-16 units, 1,000 frequency rows and 1,000 Unicode preview entries). Relative backend paths are allowed only on the current HTTPS origin; the Pages build uses `/api/words`. Other workload caps: 30-second requests, 1,000 shortlist entries, 100 cached requests, 2 MB receipt files. These limits are separate from initial presets. A new configuration does not invalidate a receipt with a valid old query. No data collector is needed: push code/config changes to `main`, and **Word Weave · Check and publish** tests and deploys. There is no scheduled source poll.
+Any number of presets can be added; visitors always have arbitrary query input. Modes are listed in `web/model.mjs`. The provider caps `maxResults` at 1,000. Local-text limits are editable (maximum 500,000 UTF-16 units, 1,000 frequency rows and 1,000 Unicode preview entries). Relative backend paths are allowed only on the current HTTPS origin; the Pages build uses `/api/words`. Other workload caps: 30-second requests, 1,000 shortlist entries, 100 cached requests, 2 MB receipt files. These limits are separate from initial presets. A new configuration does not invalidate a receipt with a valid old query. No data collector is needed: push code/config changes to `main`, and **Word Weave · Check and publish** tests and deploys. The public site does not poll for search results. A separate monitor checks the connection.
 
 ## Tests and build
 
@@ -76,7 +73,7 @@ Any number of presets can be added; visitors always have arbitrary query input. 
 node --test tests/*.test.mjs
 python3 -m unittest discover -s tests -v
 python3 scripts/build.py
-python3 scripts/build_pages.py  # optional Cloudflare Pages copy
+python3 scripts/build_pages.py  # Cloudflare Pages copy
 ```
 
-Browser CI uses synthetic intercepted API fixtures for deterministic interaction/error tests, while deployment review verifies a real query separately. Tests check encoded arbitrary queries, relation/language validation, missing metadata, comparisons, hostile text, CSV safety, receipts and response failures. Additional tests cover Unicode counts, transformations, server-side authentication, origin checks, fixed upstream, response limits, cache isolation and the adapter burst guard. Static builds require no network or npm dependencies. Browser smoke checks cover both tabs and prove that local text utilities make no word-service request.
+Browser CI uses synthetic intercepted API fixtures for deterministic interaction/error tests, while deployment review verifies a real query separately. Tests check encoded arbitrary queries, relation/language validation, missing metadata, comparisons, hostile text, CSV safety, receipts and response failures. Additional tests cover Unicode counts, transformations, server-side authentication, origin checks, fixed upstream, response limits, cache isolation and the adapter burst guard. Static builds require no network or npm dependencies. Browser smoke checks cover all three tabs and prove that local text utilities make no word-service request.
