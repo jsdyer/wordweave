@@ -9,6 +9,12 @@ Choose **Define** on any result or open **Dictionary**. Look up **sea** in Engli
 
 [Open Dictionary →](https://coolcode.ca/wordweave/#dictionary)
 
+## Filtering a word list
+
+After a search or receipt import, each syllable button shows how many returned words have that estimate after applying the text and part-of-speech filters. Choose a count to apply it, choose it again to remove it, or select **Clear filters**. Missing estimates and values outside the input range of 0 to 30 have no button. Words with missing estimates remain eligible when the syllable field is empty. All filtering happens locally and keeps the provider’s order.
+
+Use the links below the search to jump to the results, a nonempty shortlist or a pinned comparison.
+
 ## Sources and interpretation
 
 [Datamuse API](https://www.datamuse.com/api/) supplies the results. Its underlying sources include WordNet, OneLook dictionaries, the CMU pronouncing dictionary and Google Books Ngrams. The app requests word classes and syllable estimates (`md=ps`), and retains provider order. Scores have meaning only as a ranking within a query; they are not displayed as confidence or cross-query similarity.

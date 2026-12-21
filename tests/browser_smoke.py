@@ -68,7 +68,18 @@ def main():
                 assert page.locator("#words img").count() == 0
                 page.get_by_role("button", name="Keep sea", exact=True).click()
                 expect(page.locator("#saved-count")).to_have_text("1")
+                expect(page.get_by_role("button", name="Remove sea", exact=True)).to_be_focused()
+                expect(page.locator('#jump-saved')).to_have_text('Shortlist (1)')
+                beat = page.locator('#beats button[value="1"]')
+                expect(beat).to_have_accessible_name('1 syllable, 2 words')
+                beat.click()
+                expect(beat).to_have_attribute("aria-pressed","true")
+                expect(page.locator("#syllables")).to_have_value("1")
+                expect(page.locator(".word-card")).to_have_count(2)
+                page.locator("#clear-filters").click()
+                expect(page.locator(".word-card")).to_have_count(3)
                 page.locator("#filter").fill("sea")
+                expect(beat).to_have_accessible_name("1 syllable, 1 word")
                 expect(page.locator(".word-card")).to_have_count(1)
                 assert calls == ["ocean"], "Filtering must stay local"
                 page.locator("#pin").click()

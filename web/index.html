@@ -1,5 +1,70 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Word Finder, Dictionary, Text Statistics and Unicode Tools · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="canonical" href="https://coolcode.ca/{{TOOL_ID}}/"><link rel="stylesheet" href="./style.css">{{VISIT_COUNTER}}<script type="module" src="./app.mjs"></script><meta name="application-name" content="{{TITLE}}">
-</head><body><a href="#workspace-tabs" class="skip">Skip to tools</a><header><a href="https://coolcode.ca/" class="brand">CoolCode<span>A desk for finding words</span></a><nav><a href="#method">Sources & method</a><a href="{{SOURCE_URL}}">Source code</a></nav></header><main><section class="hero"><div><p class="eyebrow">Follow a word somewhere new</p><h1>Word <em>Weave.</em></h1><p class="intro">The word you want is close.<br>Find it through meaning, rhythm or sound.</p></div><div class="weave" aria-hidden="true"><div class="thread t1"></div><div class="thread t2"></div><div class="thread t3"></div><span class="word w1">ocean</span><span class="word w2">pelagic</span><span class="word w3">shore</span><span class="word w4">tide</span><span class="word w5">sea</span><span class="word w6">vast</span><p>MEANING / SOUND / POSSIBILITY</p></div></section><div id="workspace-tabs" class="desk-tabs" role="tablist" tabindex="-1" aria-label="Word Weave workspaces"><button type="button" id="find-tab" role="tab" aria-selected="true" aria-controls="desk">Find words</button><button type="button" id="text-tab" role="tab" aria-selected="false" aria-controls="text-desk" tabindex="-1">Text utilities · local</button><button type="button" id="dictionary-tab" role="tab" aria-selected="false" aria-controls="dictionary-desk" tabindex="-1">Dictionary</button></div><section id="desk" role="tabpanel" aria-labelledby="find-tab"><form id="search-form"><div class="searchrow"><label>Word, phrase or pattern<input id="query" type="search" maxlength="200" value="ocean" placeholder="Describe the word you’re looking for" required></label><label>Find words by<select id="mode"><option value="ml">Similar meaning</option><option value="sl">Similar sound</option><option value="sp">Spelling pattern</option><option value="rel_rhy">Rhymes</option><option value="rel_nry">Near rhymes</option><option value="rel_syn">Synonyms</option><option value="rel_ant">Antonyms</option><option value="rel_jjb">Adjectives describing</option><option value="rel_jja">Nouns described by</option><option value="rel_trg">Associated words</option><option value="rel_hom">Homophones</option></select></label><button id="search" type="submit">Find words</button></div><div class="extra"><label>Vocabulary<select id="language"><option value="en">English</option><option value="es">Spanish</option></select></label><label>Also match this spelling<input id="pattern" placeholder="s* or *ing or t??k" maxlength="100"></label><label>Topic hints<input id="topics" placeholder="Up to five words, e.g. weather" maxlength="150"></label></div><p class="helper">Use * for any letters and ? for one letter. English relationships include rhyme, synonym and word associations.</p><div id="presets" class="presets" aria-label="Starting searches"></div></form><p id="status" role="status">Find words sends this search to Datamuse through Word Weave. Your shortlist stays here.</p><div class="workspace"><div class="results"><div class="section-top"><div><p class="eyebrow">The possibilities</p><h2 id="result-title">Find your thread.</h2></div><button id="pin" class="secondary" disabled>Pin this search</button></div><div class="local-filters"><label>Within these results<input type="search" id="filter" placeholder="Filter without another request"></label><label>Syllables<input type="number" id="syllables" min="0" max="30" placeholder="Any"></label><label>Part of speech<select id="part"><option value="">Any</option><option value="n">Noun</option><option value="v">Verb</option><option value="adj">Adjective</option><option value="adv">Adverb</option></select></label></div><div class="result-bar"><span id="count">No search yet</span><div><button id="export" class="text-button" disabled>Save CSV</button><button id="receipt" class="text-button" disabled>Save receipt JSON</button><label class="file">Import receipt<input id="import" type="file" accept=".json,application/json"></label></div></div><div id="words" class="words"><div class="empty"><span>∿</span><h3>A different way to find a word.</h3><p>Describe a meaning, chase a rhyme or fill a gap in a pattern.</p></div></div></div><aside><p class="eyebrow">Keep the good ones</p><h2>Shortlist <span id="saved-count">0</span></h2><p class="aside-note">Add words as you explore. Nothing is saved automatically.</p><ul id="saved"></ul><button id="save-list" class="secondary" disabled>Save shortlist CSV</button><button id="clear-list" class="text-button">Clear shortlist</button><section class="pinned"><p class="eyebrow">Find the overlap</p><h3 id="pinned-title">Two searches. Shared words.</h3><p id="pinned-note">Pin a result, then search something else to see what connects them.</p><button id="unpin" class="text-button" hidden>Clear pinned search</button></section></aside></div><section id="comparison" hidden><div class="section-top"><h2>Where the words meet.</h2><p id="comparison-note"></p></div><div class="compare-grid"><div><h3 id="only-a-title">Only in pinned search</h3><div id="only-a" class="chips"></div></div><div class="overlap"><h3 id="both-title">In both</h3><div id="both" class="chips"></div></div><div><h3 id="only-b-title">Only in current search</h3><div id="only-b" class="chips"></div></div></div></section></section><section id="text-desk" role="tabpanel" aria-labelledby="text-tab" hidden>
+</head><body><a href="#workspace-tabs" class="skip">Skip to tools</a><header><a href="https://coolcode.ca/" class="brand">CoolCode<span>Word tools</span></a><nav><a href="#method">Sources & method</a><a href="{{SOURCE_URL}}">Source code</a></nav></header><main><section class="hero">
+  <div>
+    <p class="eyebrow">Meaning / Sound / Spelling</p>
+    <h1>Word <em>Weave.</em></h1>
+    <p class="intro">Find a rhyme, fill a gap in a word or look up a definition.</p>
+  </div>
+  <svg class="weave" viewBox="0 0 430 172" aria-hidden="true" fill="none">
+    <defs>
+      <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+        <path stroke="#142f52" stroke-width="1" opacity=".18" d="M0 0V5"/>
+      </pattern>
+      <path id="indigo" d="M17 102C74 162 129 165 199 92S333 11 401 71"/>
+      <path id="coral" d="M39 46C124 53 111 127 213 123S315 46 405 107"/>
+      <path id="teal" d="M75 107C125 18 194 14 245 72S325 180 380 124"/>
+      <path id="shine" d="M0 -12Q1 -1 11 0Q1 1 0 12Q-1 1 -11 0Q-1 -1 0 -12" fill="#173050"/>
+    </defs>
+    <g stroke-width="19">
+      <use href="#indigo" stroke="#3c55aa"/>
+      <use href="#coral" stroke="#f47052"/>
+      <use href="#teal" stroke="#0a9182"/>
+      <use href="#indigo" stroke="#3c55aa" stroke-dasharray="0 183 130 150"/>
+    </g>
+    <g stroke="#fff7df" stroke-width="2.4" stroke-dasharray="4 5">
+      <use href="#indigo"/>
+      <use href="#coral"/>
+      <use href="#teal"/>
+    </g>
+    <g stroke="#173050" stroke-width="1.8" stroke-linejoin="round">
+      <g transform="translate(29 29) rotate(-9 51 24)">
+        <path d="M3 3H106V51H3Z" fill="#173050"/>
+        <path d="M0 0H103V48H0Z" fill="#ffcb55"/>
+        <text x="51" y="34">tide</text>
+      </g>
+      <g transform="translate(281 14) rotate(8 52 25)">
+        <path d="M3 3H110V51H3Z" fill="#173050"/>
+        <path d="M0 0H107V48H0Z" fill="#ffc3b3"/>
+        <text x="53" y="33">shore</text>
+      </g>
+      <g transform="translate(146 59) rotate(-4 62 35)">
+        <path d="M0 4H141V69H0Z" fill="#173050"/>
+        <path d="M-4 0H137V65H-4Z" fill="#fffcf1"/>
+        <path d="M-4 0H137V65H-4Z" stroke="none" fill="url(#hatch)"/>
+        <text class="center-word" x="67" y="45">ocean</text>
+      </g>
+      <g transform="translate(313 102) rotate(10 45 21)">
+        <path d="M3 3H87V46H3Z" fill="#173050"/>
+        <path d="M0 0H84V43H0Z" fill="#a2e1ce"/>
+        <text x="42" y="30">sea</text>
+      </g>
+    </g>
+    <use href="#shine" x="252" y="18"/>
+    <use href="#shine" x="121" y="116"/>
+    <use href="#shine" x="409" y="36"/>
+    <path d="M39 11L35 4M28 16L17 10M19 26L11 25M277 143L288 154M285 134L299 138M267 148L272 161" stroke="#d34b36" stroke-linecap="round" stroke-width="3"/>
+  </svg>
+</section>
+<div id="workspace-tabs" class="desk-tabs" role="tablist" tabindex="-1" aria-label="Word Weave workspaces"><button type="button" id="find-tab" role="tab" aria-selected="true" aria-controls="desk">Find words</button><button type="button" id="text-tab" role="tab" aria-selected="false" aria-controls="text-desk" tabindex="-1">Text utilities<span> · local</span></button><button type="button" id="dictionary-tab" role="tab" aria-selected="false" aria-controls="dictionary-desk" tabindex="-1">Dictionary</button></div><section id="desk" role="tabpanel" aria-labelledby="find-tab"><form id="search-form"><div class="searchrow"><label>Word, phrase or pattern<input id="query" type="search" maxlength="200" value="ocean" placeholder="Describe the word you’re looking for" required></label><label>Find words by<select id="mode"><option value="ml">Similar meaning</option><option value="sl">Similar sound</option><option value="sp">Spelling pattern</option><option value="rel_rhy">Rhymes</option><option value="rel_nry">Near rhymes</option><option value="rel_syn">Synonyms</option><option value="rel_ant">Antonyms</option><option value="rel_jjb">Adjectives describing</option><option value="rel_jja">Nouns described by</option><option value="rel_trg">Associated words</option><option value="rel_hom">Homophones</option></select></label><button id="search" type="submit">Find words</button></div><div class="extra"><label>Vocabulary<select id="language"><option value="en">English</option><option value="es">Spanish</option></select></label><label>Also match this spelling<input id="pattern" placeholder="s* or *ing or t??k" maxlength="100"></label><label>Topic hints<input id="topics" placeholder="Up to five words, e.g. weather" maxlength="150"></label></div><p class="helper">Use * for any letters and ? for one letter. English relationships include rhyme, synonym and word associations.</p><div id="presets" class="presets" aria-label="Starting searches"></div></form><p id="status" role="status">Find words sends this search to Datamuse through Word Weave. Your shortlist stays here.</p><nav class="jumps" aria-label="Jump to search sections">
+  <a id="jump-words" href="#result-title" hidden>Results</a>
+  <a id="jump-saved" href="#shortlist" hidden>Shortlist</a>
+  <a id="jump-overlap" href="#comparison" hidden>Compare searches</a>
+</nav>
+<div class="workspace"><div class="results"><div class="section-top"><div><p class="eyebrow">The possibilities</p><h2 id="result-title" tabindex="-1">Find your thread.</h2></div><button id="pin" class="secondary" disabled>Pin this search</button></div><div class="local-filters"><label>Within these results<input type="search" id="filter" placeholder="Filter without another request"></label><label>Syllables<input type="number" id="syllables" min="0" max="30" placeholder="Any"></label><label>Part of speech<select id="part"><option value="">Any</option><option value="n">Noun</option><option value="v">Verb</option><option value="adj">Adjective</option><option value="adv">Adverb</option></select></label></div><div class="rhythm">
+  <div id="beats" role="group" aria-label="Filter by syllable count" hidden></div>
+  <button type="button" id="clear-filters" class="text-button" hidden>Clear filters</button>
+</div>
+<div class="result-bar"><span id="count" role="status">No search yet</span><div><button id="export" class="text-button" disabled>Save CSV</button><button id="receipt" class="text-button" disabled>Save receipt JSON</button><label class="file">Import receipt<input id="import" type="file" accept=".json,application/json"></label></div></div><div id="words" class="words"><div class="empty"><h3>A different way to find a word.</h3><p>For example, choose Spelling pattern and try <strong>t??k</strong> to find four-letter words starting with t and ending in k.</p></div></div></div><aside id="shortlist" tabindex="-1"><p class="eyebrow">Keep the good ones</p><h2>Shortlist <span id="saved-count">0</span></h2><p class="aside-note">Add words as you explore. Nothing is saved automatically.</p><ul id="saved"></ul><button id="save-list" class="secondary" disabled>Save shortlist CSV</button><button id="clear-list" class="text-button">Clear shortlist</button><section class="pinned"><p class="eyebrow">Find the overlap</p><h3 id="pinned-title">Two searches. Shared words.</h3><p id="pinned-note">Pin a result, then search something else to see what connects them.</p><button id="unpin" class="text-button" hidden>Clear pinned search</button></section></aside></div><section id="comparison" tabindex="-1" hidden><div class="section-top"><h2>Where the words meet.</h2><p id="comparison-note"></p></div><div class="compare-grid"><div><h3 id="only-a-title">Only in pinned search</h3><div id="only-a" class="chips"></div></div><div class="overlap"><h3 id="both-title">In both</h3><div id="both" class="chips"></div></div><div><h3 id="only-b-title">Only in current search</h3><div id="only-b" class="chips"></div></div></div></section></section><section id="text-desk" role="tabpanel" aria-labelledby="text-tab" hidden>
 <div class="section-top"><div><p class="eyebrow">A local writing workbench</p><h2>Look closer at your text.</h2></div><span class="local-label">Text stays in this tab</span></div>
 <p>Count words, inspect Unicode and preview transformations. This workspace makes no API requests and saves nothing automatically.</p>
 <div class="text-settings"><label for="text-locale">Language tag<input id="text-locale" value="en" maxlength="40" spellcheck="false" placeholder="en, fr, tr…"></label><p>Language affects word boundaries and case conversion. Up to <span id="text-limit">100,000</span> UTF-16 code units.</p></div>
